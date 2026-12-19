@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>[value redacted]</title>
+<title>ملف إنجازي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -43,7 +43,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(max-width:640px){.top nav{display:none}.logo span{font-size:18px}}
 </style>
 <header class="top"><div class="wrap">
-  <a class="logo" href="#"><svg viewBox="0 0 34 34" aria-hidden="true"><polygon points="17,2 30,9.5 30,24.5 17,32 4,24.5 4,9.5" fill="var(--pbg)"/><text x="17" y="22.5" text-anchor="middle" font-size="15" font-weight="700" fill="var(--pfg)" font-family="Cambria Math,Times New Roman,serif">∑</text></svg><span>[value redacted]</span></a>
+  <a class="logo" href="#"><svg viewBox="0 0 34 34" aria-hidden="true"><polygon points="17,2 30,9.5 30,24.5 17,32 4,24.5 4,9.5" fill="var(--pbg)"/><text x="17" y="22.5" text-anchor="middle" font-size="15" font-weight="700" fill="var(--pfg)" font-family="Cambria Math,Times New Roman,serif">∑</text></svg><span>ملف إنجازي</span></a>
   <nav><a href="#about">نبذة عني</a><a href="#career">المسيرة المهنية</a><a href="#stds">المعايير والشواهد</a></nav>
   <button id="editToggle" hidden>وضع التعديل</button>
   <button id="loginBtn" class="ghost" style="min-height:40px;font-size:14px;flex:none">دخول المالكة</button>
@@ -428,7 +428,7 @@ function renderProfile(){
   if(p.avatar){a.style.backgroundImage="url('"+blob(p.avatar)+"')";$("avaTxt").textContent=""}
   else{a.style.backgroundImage="";$("avaTxt").textContent=(p.name||"ر").trim().charAt(0)}
   const fb=$("fbLink");if(okUrl(p.feedback)){fb.href=p.feedback;fb.hidden=false}else fb.hidden=true;
-  document.title=p.name?"ملف إنجاز "+p.name:"[value redacted]";
+  document.title=p.name?"ملف إنجاز "+p.name:"ملف إنجازي";
   $("foot").textContent="ملف إنجاز المعلمة "+(p.name||"")+(p.school?" — "+p.school:"");
 }
 
