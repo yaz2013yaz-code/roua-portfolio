@@ -193,6 +193,9 @@ main{padding-block:clamp(36px,6vw,70px)}
 .cnt.has{background:var(--pbg);color:var(--pfg)}
 .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .thumbs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--grey)}
+.sdel{position:absolute;top:10px;inset-inline-end:10px;z-index:2;min-height:34px;width:34px;padding:0;border-radius:50%;background:var(--card);border:1px solid var(--line);color:light-dark(#b3261e,#ff8a80);font-size:20px;line-height:1}
+.sdel:hover{background:light-dark(#fde8e6,#3a1f1f)}
+.std .tp{padding-inline-end:30px}
 .std.add{border:2px dashed var(--mauve);background:transparent;box-shadow:none;color:var(--plum);font:600 18px var(--hd);place-items:center;justify-content:center;align-items:center;min-height:150px;cursor:pointer}
 .std.add b{font-size:34px;line-height:1}
 .none{grid-column:1/-1;text-align:center;color:var(--mut);padding:30px}
@@ -447,7 +450,7 @@ function renderGrid(){
   $("stdGrid").innerHTML=shown.map(([s,i],k)=>{
     const its=m[s.id]||[],n=its.length;
     const th=[];for(const it of its)for(const f of it.files||[])if(f.t==="img"&&th.length<4)th.push(f.id);
-    return `<a class="std" style="--i:${k}" href="#s-${esc(s.id)}"><div class="tp">${poly(i)}<h3>${esc(s.name)}</h3></div>${s.desc?`<p class="d">${esc(s.desc.length>110?s.desc.slice(0,110)+"…":s.desc)}</p>`:""}${th.length?`<div class="thumbs">${th.map(id=>`<img loading="lazy" src="${blob(id)}" alt="">`).join("")}</div>`:""}<div class="ft"><span class="last">${n?"آخر شاهد: "+esc(its[0].title):"لا توجد شواهد بعد"}</span><span class="cnt ${n?"has":""}">${ar(n)} ${n===1?"شاهد":"شواهد"}</span></div></a>`}).join("")
+    return `<a class="std" style="--i:${k}" href="#s-${esc(s.id)}">${editing?`<button type="button" class="sdel" data-sdel="${esc(s.id)}" aria-label="حذف المعيار" title="حذف المعيار">×</button>`:""}<div class="tp">${poly(i)}<h3>${esc(s.name)}</h3></div>${s.desc?`<p class="d">${esc(s.desc.length>110?s.desc.slice(0,110)+"…":s.desc)}</p>`:""}${th.length?`<div class="thumbs">${th.map(id=>`<img loading="lazy" src="${blob(id)}" alt="">`).join("")}</div>`:""}<div class="ft"><span class="last">${n?"آخر شاهد: "+esc(its[0].title):"لا توجد شواهد بعد"}</span><span class="cnt ${n?"has":""}">${ar(n)} ${n===1?"شاهد":"شواهد"}</span></div></a>`}).join("")
     +(shown.length?"":`<div class="none">لا توجد معايير مطابقة.</div>`)
     +(editing&&!q&&filt==="all"?`<button type="button" class="std add" id="stdAddCard"><b>+</b>إضافة معيار جديد</button>`:"");
 }
@@ -548,9 +551,11 @@ $("fItem").addEventListener("submit",async e=>{
 
 let delIt=null;
 let delCar=null;
-function askDel(it){delIt=it;delCar=null;$("confT").textContent="حذف الشاهد؟";$("confTxt").textContent="سيُحذف «"+it.title+"» ومرفقاته نهائيًا.";$("dConf").showModal()}
-function askDelCar(c){delCar=c;delIt=null;$("confT").textContent="حذف المحطة؟";$("confTxt").textContent="ستُحذف محطة «"+c.school+"» من المسيرة المهنية.";$("dConf").showModal()}
+function askDel(it){delIt=it;delCar=null;delStd=null;$("confT").textContent="حذف الشاهد؟";$("confTxt").textContent="سيُحذف «"+it.title+"» ومرفقاته نهائيًا.";$("dConf").showModal()}
+function askDelCar(c){delCar=c;delIt=null;delStd=null;$("confT").textContent="حذف المحطة؟";$("confTxt").textContent="ستُحذف محطة «"+c.school+"» من المسيرة المهنية.";$("dConf").showModal()}
 $("dConf").addEventListener("close",async()=>{
+  if($("dConf").returnValue==="yes"&&delStd){const s=delStd;delStd=null;try{secs=S().filter(x=>x.id!==s.id);await saveSite("حذف معيار: "+s.name);route()}catch(err){status("تعذّر الحذف: "+(err?.message||err))}return}
+  delStd=delStd&&$("dConf").returnValue!=="yes"?null:delStd;
   if($("dConf").returnValue==="yes"&&delCar){const c=delCar;delCar=null;try{career=career.filter(x=>x.id!==c.id);await saveSite("حذف محطة");renderCareer()}catch(err){status("تعذّر الحذف: "+(err?.message||err))}return}
   if($("dConf").returnValue!=="yes"||!delIt)return;const it=delIt;delIt=null;
   try{items=items.filter(x=>x.id!==it.id);await saveItems("حذف شاهد: "+it.title);route();for(const f of it.files||[]){try{await delFile(f.id)}catch(_){}}}catch(err){status("تعذّر الحذف: "+(err?.message||err))}
@@ -604,7 +609,19 @@ function openStd(id){
   $("dStd").showModal();$("sdName").focus();
 }
 $("stdNew").onclick=()=>openStd(null);
-$("stdGrid").addEventListener("click",e=>{if(e.target.closest("#stdAddCard"))openStd(null)});
+$("stdGrid").addEventListener("click",e=>{
+  const d=e.target.closest("[data-sdel]");
+  if(d){e.preventDefault();e.stopPropagation();askDelStd(d.dataset.sdel);return}
+  if(e.target.closest("#stdAddCard"))openStd(null)});
+let delStd=null;
+function askDelStd(id){
+  const s=S().find(x=>x.id===id);if(!s)return;
+  const n=items.filter(i=>i.sec===id).length;
+  if(n){status("لا يمكن حذف «"+s.name+"» لأن فيه "+ar(n)+" شاهد. افتحي المعيار واحذفي شواهده أو انقليها لمعيار آخر أولًا.");return}
+  if(S().length<=1){status("أبقي معيارًا واحدًا على الأقل.");return}
+  delStd=s;delIt=null;delCar=null;
+  $("confT").textContent="حذف المعيار؟";$("confTxt").textContent="سيُحذف معيار «"+s.name+"» من الملف.";$("dConf").showModal();
+}
 $("secEdit").onclick=()=>openStd(location.hash.slice(3));
 $("fStd").addEventListener("submit",async e=>{
   if(e.submitter?.value!=="save")return;e.preventDefault();
